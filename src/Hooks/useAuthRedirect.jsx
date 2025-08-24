@@ -37,5 +37,5 @@ export default function useAuthRedirect(redirectIfAuthenticated = false, redirec
       }
     }
   }, [user, error, authloading, redirectIfAuthenticated, redirectPath, navigate, setAuthState]);
-  return { user, isAuthenticated, authloading ,isCheck};
+  return { user, isAuthenticated, authloading ,isCheck,prevUser};
 }
