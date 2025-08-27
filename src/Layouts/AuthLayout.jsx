@@ -1,13 +1,15 @@
-import React, { Suspense } from "react";
+import React from "react";
 import '../App.css'
 import useAuthRedirect from '../Hooks/useAuthRedirect'
 import FullPageLoader from "../Pages/FullPageLoader";
+import { Navigate } from "react-router-dom";
 
 export default function AuthLayout({children}) {
-  const { authloading,isCheck} = useAuthRedirect(true, "/");
-  if (authloading || isCheck) {
+  const { authloading,isCheck,user,isReady} = useAuthRedirect(true, "/");
+  if (!isReady || authloading || isCheck) {
     return <FullPageLoader />;
   }
+  if (user) return <Navigate to="/" replace />
   return (
     <>
       <header
@@ -26,9 +28,7 @@ export default function AuthLayout({children}) {
         <div className="floating-shape absolute w-8 h-8 bg-pink-400/15 rounded-full top-[60%] left-[5%]"></div>
         <div className="floating-shape absolute w-12 h-12 bg-purple-400/20 rounded-lg bottom-[15%] left-[15%] rotate-12"></div>
         <div className="relative z-10 flex justify-center items-center h-full">
-          <Suspense fallback={<FullPageLoader />}>
             {children}
-          </Suspense>
         </div>
       </div>
     </>

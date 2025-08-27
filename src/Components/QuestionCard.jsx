@@ -7,7 +7,8 @@ import {
     ChevronLeft,
 } from "lucide-react";
 import axios from "axios";
-import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { useNavigate, useParams } from "react-router-dom";
 import QuizResult from "./QuizResult";
 import Skeleton from "react-loading-skeleton";
 
@@ -21,6 +22,7 @@ export default function QuestionCard() {
     const [totalTime, setTotalTime] = useState(0);
     const [result, setResult] = useState(null);
     const [order, setOrder] = useState(1);
+    const navigate=useNavigate()
     const TOTAL_TIME = 30;
 
     const fetchCurrentQuestion = async () => {
@@ -42,7 +44,8 @@ export default function QuestionCard() {
                 setIsTimerActive(true);
             }
         } catch (error) {
-            console.error("Erreur chargement question:", error);
+            toast.error("Erreur chargement question");
+            navigate('/')
         }
     };
 
@@ -53,7 +56,8 @@ export default function QuestionCard() {
             );
             setResult(res.data);
         } catch (err) {
-            console.error("Erreur chargement résultat:", err);
+            toast.error("Erreur chargement résultat");
+            navigate('/')
         }
     };
     useEffect(() => {

@@ -8,14 +8,14 @@ export default function QuizResult({ result, order, setOrder }) {
         return null;
     }
 
-    const { score, totalQuestions, questionResultDto: question } = result;
+    const { score, totalQuestions,correctReponse, questionResultDto: question } = result;
     const userResponseIds = question.userreponses?.reponses || [];
     const correctResponseIds = question.reponses.filter(r => r.isCorrect).map(r => r.id);
 
 
     const isCurrentQuestionCorrect = userResponseIds.length === correctResponseIds.length &&userResponseIds.every(id => correctResponseIds.includes(id));
-    const scorePercentage = totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
-    const incorrectAnswers = totalQuestions - score;
+    const scorePercentage = totalQuestions > 0 ? Math.round((score / correctReponse) * 100) : 0;
+    const incorrectAnswers = correctReponse - score;
 
     const getScoreColor = (percent) => {
         if (percent >= 80) return "text-green-600";

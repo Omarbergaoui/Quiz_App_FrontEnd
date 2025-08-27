@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../Store/Authstore";
 import useSWR from 'swr';
@@ -15,7 +15,7 @@ export default function useAuthRedirect(redirectIfAuthenticated = false, redirec
   const prevUser = useRef(null);
   const location = useLocation();
   const shouldFetchUser = location.pathname !== '/login';
-  console.log(shouldFetchUser)
+  const [isReady, setIsReady] = useState(false);
   const { data: user, error, isValidating: authloading } = useSWR('http://localhost:8080/auth/me',fetcher,{revalidateOnFocus: shouldFetchUser,shouldRetryOnError: false,});  
   useEffect(() => {
     if (!authloading) {
@@ -29,13 +29,8 @@ export default function useAuthRedirect(redirectIfAuthenticated = false, redirec
         });
         prevUser.current = user;
       }
-      
-      if (redirectIfAuthenticated && user) {
-        navigate(redirectPath, { replace: true });
-      } else if (!redirectIfAuthenticated && !user) {
-        navigate(redirectPath, { replace: true });
-      }
+      setIsReady(true);
     }
   }, [user, error, authloading, redirectIfAuthenticated, redirectPath, navigate, setAuthState]);
-  return { user, isAuthenticated, authloading ,isCheck,prevUser};
-}
+  return { user, isAuthenticated, authloading ,isCheck,prevUser, isReady};
+} 

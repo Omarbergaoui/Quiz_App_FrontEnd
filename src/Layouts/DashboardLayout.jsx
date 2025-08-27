@@ -6,16 +6,15 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Navbar from '../Components/Navbar';
 import Sidebar from '../Components/Sidebar';
+import { Navigate } from 'react-router-dom';
 
 export default function DashboardLayout({ children }) {
-  const { user, isCheck, authloading,prevUser } = useAuthRedirect(false, "/login");   
-
-  
+  const { user, isCheck, authloading,prevUser,isReady} = useAuthRedirect(false, "/login");   
   const showLoader = (authloading || isCheck || user === undefined) && !prevUser.current;
-
-  if (showLoader){
-        return <FullPageLoader></FullPageLoader>
+  if (!isReady){
+        return <FullPageLoader/>
   }
+  if (!user) return <Navigate to="/login" replace />
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-100 via-violet-100 to-pink-200 relative">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">

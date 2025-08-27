@@ -15,17 +15,45 @@ export default function Dashboard() {
   const [paragraphText, setParagraphText] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const handleFileUpload = (e) => { if (e.target.files.length > 0) { setPdfFile(e.target.files[0]); } };
-  const handleGenerate = async () => { 
-    if (!paragraphText) return;
-    setIsLoading(true);
-    try { 
-      const response = await axios.post( "http://localhost:8080/quiz-attempts/generate", { texte: paragraphText }, { withCredentials: true } ); 
-      const quizId = response.data.id; 
-      if (!quizId) { console.error("Aucun ID de quiz renvoyé par le backend"); return; }
-      eventBus.emit("quizAdded", response.data);
-      navigate(`/quiz/${quizId}`); } 
-      catch (error) { toast.error("Erreur lors de la création du quiz !"); } 
-      finally { setIsLoading(false); } };
+  const handleGenerate = async () => {
+  if (!paragraphText && !pdfFile) return;
+  setIsLoading(true);
+  try {
+    let response;
+    if (paragraphText) {
+      response = await axios.post(
+        "http://localhost:8080/quiz-attempts/generate",
+        { texte: paragraphText },
+        { withCredentials: true }
+      );
+    } else if (pdfFile) {
+      const formData = new FormData();
+      formData.append("file", pdfFile);
+      response = await axios.post(
+        "http://localhost:8080/quiz-attempts/generate/pdf",
+        formData,
+        {
+          withCredentials: true,
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+    }
+    const quizId = response?.data?.id;
+    if (!quizId) {
+      toast.error("Aucun ID de quiz renvoyé par le backend");
+      return;
+    }
+
+    eventBus.emit("quizAdded", response.data);
+    navigate(`/quiz/${quizId}`);
+  } catch (error) {
+    toast.error("Erreur lors de la création du quiz !");
+    console.error(error);
+  } finally {
+    setIsLoading(false);
+  }
+};
+
 
   return (
     <main className="container mx-auto px-4 py-8">
@@ -61,6 +89,7 @@ export default function Dashboard() {
                   accept=".pdf"
                   onChange={handleFileUpload}
                   className="hidden"
+                  disabled={!!paragraphText}
                   id="pdf-upload"
                 />
                 <label htmlFor="pdf-upload" className="cursor-pointer block">
@@ -88,8 +117,9 @@ export default function Dashboard() {
               <textarea
                 placeholder="Paste your paragraph or text content here. You can include study materials, notes, or any educational content you'd like to turn into a quiz..."
                 value={paragraphText}
+                disabled={!!pdfFile}
                 onChange={(e) => setParagraphText(e.target.value)}
-                className="w-full min-h-[200px] resize-none rounded-lg border border-gray-300 focus:border-pink-400 focus:ring-2 focus:ring-pink-200 p-3 text-gray-700 placeholder-gray-400"
+                className="w-full min-h-[200px] resize-none rounded-lg outline-none border border-gray-300 focus:border-pink-400 focus:ring-2 focus:ring-pink-200 p-3 text-gray-700 placeholder-gray-400"
               />
               <p className="text-sm text-gray-500 mt-2">
                 {paragraphText.length}/2000 characters
